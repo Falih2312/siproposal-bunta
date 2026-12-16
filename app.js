@@ -13,6 +13,11 @@
       let dbConnected = false;
       let isAdmin = false;
       let myProposalIds = [];
+      let pendingPdfScan = null;
+      let currentPdfObjectUrl = null;
+      let currentPdfDownloadMeta = null;
+      const MAX_PDF_BYTES = 2 * 1024 * 1024;
+      const LAMPIRAN_KEYS = ['suratPermohonan', 'naskahProposal', 'legalitas', 'rab', 'dokumentasi', 'beritaAcaraMusdes'];
 
       if (window.supabase && typeof window.supabase.createClient === 'function') {
         try {
@@ -727,7 +732,106 @@
 
       function countLampiran(lampiran) {
         if (!lampiran) return 0;
-        return Object.values(lampiran).filter(Boolean).length;
+        return LAMPIRAN_KEYS.filter(k => Boolean(lampiran[k])).length;
+      }
+
+      function formatFileSize(bytes) {
+        const n = Number(bytes) || 0;
+        if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + ' MB';
+        return Math.max(1, Math.round(n / 1024)) + ' KB';
+      }
+
+      function renderFormPdfPreview() {
+        const emptyEl = document.getElementById('pdf-upload-empty');
+        const previewEl = document.getElementById('pdf-file-preview');
+        const nameEl = document.getElementById('pdf-file-name');
+        const sizeEl = document.getElementById('pdf-file-size');
+        if (!emptyEl || !previewEl) return;
+        if (pendingPdfScan && pendingPdfScan.dataUrl) {
+          emptyEl.classList.add('hidden');
+          previewEl.classList.remove('hidden');
+          nameEl.textContent = pendingPdfScan.name || 'scan-proposal.pdf';
+          sizeEl.textContent = `${formatFileSize(pendingPdfScan.size)} • Siap dilampirkan`;
+        } else {
+          emptyEl.classList.remove('hidden');
+          previewEl.classList.add('hidden');
+          const inputEl = document.getElementById('field-scan-pdf');
+          if (inputEl) inputEl.value = '';
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function handlePdfFileSelected(file) {
+        if (!file) return;
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (!isPdf) {
+          showToast('Format file harus PDF (.pdf).', 'error');
+          return;
+        }
+        if (file.size > MAX_PDF_BYTES) {
+          showToast('Ukuran file PDF maksimal 2 MB agar dapat tersimpan dengan aman.', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingPdfScan = {
+            name: file.name,
+            size: file.size,
+            dataUrl: String(reader.result || ''),
+            uploadedAt: new Date().toISOString()
+          };
+          renderFormPdfPreview();
+          showToast('Dokumen scan PDF siap dilampirkan.');
+        };
+        reader.onerror = () => {
+          showToast('Gagal membaca file PDF.', 'error');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function dataUrlToBlob(dataUrl) {
+        const parts = String(dataUrl || '').split(',');
+        if (parts.length < 2) return null;
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'application/pdf';
+        const binStr = atob(parts[1]);
+        const len = binStr.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) bytes[i] = binStr.charCodeAt(i);
+        return new Blob([bytes], { type: mime });
+      }
+
+      function closePdfViewer() {
+        document.getElementById('modal-pdf-viewer').classList.add('hidden');
+        document.getElementById('pdf-viewer-frame').src = 'about:blank';
+        if (currentPdfObjectUrl) {
+          try { URL.revokeObjectURL(currentPdfObjectUrl); } catch (e) {}
+          currentPdfObjectUrl = null;
+        }
+        currentPdfDownloadMeta = null;
+      }
+
+      function openPdfViewer(scanPdf) {
+        if (!scanPdf || !scanPdf.dataUrl) {
+          showToast('Dokumen scan PDF belum tersedia untuk usulan ini.', 'info');
+          return;
+        }
+        if (currentPdfObjectUrl) {
+          try { URL.revokeObjectURL(currentPdfObjectUrl); } catch (e) {}
+          currentPdfObjectUrl = null;
+        }
+        const blob = dataUrlToBlob(scanPdf.dataUrl);
+        const viewerSrc = blob ? (currentPdfObjectUrl = URL.createObjectURL(blob)) : scanPdf.dataUrl;
+        currentPdfDownloadMeta = {
+          name: scanPdf.name || 'scan-proposal.pdf',
+          dataUrl: scanPdf.dataUrl,
+          blobUrl: viewerSrc
+        };
+        document.getElementById('pdf-viewer-title').textContent = scanPdf.name || 'Dokumen Scan Proposal.pdf';
+        document.getElementById('pdf-viewer-meta').textContent = `Format PDF • ${formatFileSize(scanPdf.size)}`;
+        document.getElementById('pdf-viewer-frame').src = viewerSrc;
+        document.getElementById('modal-pdf-viewer').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
       }
 
       function renderTrackingCard(p) {
@@ -750,8 +854,14 @@
                 <h4 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(p.judul)}</h4>
                 <p class="text-xs text-slate-600">${escapeHtml(p.namaPengusul)} (${escapeHtml(p.wilayah)}) • ${p.urusanNo ? `${p.urusanNo}. ` : ''}${escapeHtml(p.urusanNama)}</p>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
                 ${getStatusBadge(p.status)}
+                ${(p.lampiran && p.lampiran.scanPdf && p.lampiran.scanPdf.dataUrl) ? `
+                  <button type="button" data-tracker-pdf="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    Scan PDF
+                  </button>
+                ` : ''}
                 <button type="button" data-tracker-preview="${escapeHtml(p.id)}" class="px-3 py-1.5 rounded-lg bg-navy-50 hover:bg-navy-100 text-navy-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
                   <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                   Cetak Surat
@@ -1003,6 +1113,9 @@
             <td class="py-3.5 px-4 align-top whitespace-nowrap">
               <div class="text-xs font-semibold text-slate-800">${formatRupiah(p.anggaran)}</div>
               <div class="text-xs text-slate-500 mt-0.5">Penerima: ${Number(p.anggota) || 0} org • Berkas: ${lampCount}/6</div>
+              ${(p.lampiran && p.lampiran.scanPdf && p.lampiran.scanPdf.dataUrl)
+                ? `<button type="button" data-action="view-pdf" data-id="${escapeHtml(p.id)}" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold transition-colors"><i data-lucide="file-text" class="w-3 h-3"></i> Scan PDF</button>`
+                : `<div class="text-[11px] text-slate-400 mt-0.5">Tanpa Scan PDF</div>`}
             </td>
             <td class="py-3.5 px-4 align-top whitespace-nowrap">
               ${getStatusBadge(p.status)}
@@ -1215,6 +1328,8 @@
         document.getElementById('field-anggaran').value = 15000000;
         document.getElementById('form-heading').textContent = 'Formulir Pengajuan Proposal ke Camat Bunta';
         document.getElementById('form-tab-label').textContent = 'Ajukan Proposal';
+        pendingPdfScan = null;
+        renderFormPdfPreview();
         populateUrusanDropdown(1);
         renderKriteriaCheckboxes([]);
         updateLampiranBadge();
@@ -1250,10 +1365,12 @@
         document.getElementById('field-swadaya').value = p.swadaya || '';
 
         const lamp = p.lampiran || {};
-        ['suratPermohonan', 'naskahProposal', 'legalitas', 'rab', 'dokumentasi', 'beritaAcaraMusdes'].forEach(k => {
+        LAMPIRAN_KEYS.forEach(k => {
           const el = document.getElementById(`lamp-${k}`);
           if (el) el.checked = Boolean(lamp[k]);
         });
+        pendingPdfScan = (lamp.scanPdf && lamp.scanPdf.dataUrl) ? { ...lamp.scanPdf } : null;
+        renderFormPdfPreview();
         updateLampiranBadge();
 
         document.getElementById('form-heading').textContent = `Edit Proposal: ${p.namaPengusul}`;
@@ -1288,6 +1405,9 @@
           dokumentasi: document.getElementById('lamp-dokumentasi').checked,
           beritaAcaraMusdes: document.getElementById('lamp-beritaAcaraMusdes').checked
         };
+        if (pendingPdfScan && pendingPdfScan.dataUrl) {
+          lampiran.scanPdf = pendingPdfScan;
+        }
 
         const generatedId = existingId || generateRandomTrackingId();
         const payload = {
@@ -1468,6 +1588,14 @@
                 <li>${p.lampiran && p.lampiran[k] ? '☑' : '☐'} ${escapeHtml(label)}</li>
               `).join('')}
             </ul>
+            ${(p.lampiran && p.lampiran.scanPdf && p.lampiran.scanPdf.dataUrl) ? `
+              <div class="mt-2 pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span>☑ <strong>Dokumen Scan Proposal (PDF):</strong> ${escapeHtml(p.lampiran.scanPdf.name || 'scan-proposal.pdf')} (${formatFileSize(p.lampiran.scanPdf.size)})</span>
+                <button type="button" data-preview-open-pdf="${escapeHtml(p.id)}" class="no-print px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">
+                  Lihat / Unduh PDF
+                </button>
+              </div>
+            ` : ''}
           </div>
 
           <div class="pt-6 flex justify-between items-end text-xs">
@@ -1617,6 +1745,12 @@
         document.getElementById('tracker-search-form').addEventListener('submit', handleTrackerSearch);
 
         document.getElementById('tab-tracker').addEventListener('click', (e) => {
+          const pdfBtn = e.target.closest('button[data-tracker-pdf]');
+          if (pdfBtn) {
+            const prop = proposals.find(item => item.id === pdfBtn.dataset.trackerPdf);
+            if (prop && prop.lampiran && prop.lampiran.scanPdf) openPdfViewer(prop.lampiran.scanPdf);
+            return;
+          }
           const btn = e.target.closest('button[data-tracker-preview]');
           if (btn) openPreviewModal(btn.dataset.trackerPreview);
         });
@@ -1667,6 +1801,10 @@
           if (!btn) return;
           const { action, id } = btn.dataset;
           if (action === 'preview') openPreviewModal(id);
+          else if (action === 'view-pdf') {
+            const prop = proposals.find(item => item.id === id);
+            if (prop && prop.lampiran && prop.lampiran.scanPdf) openPdfViewer(prop.lampiran.scanPdf);
+          }
           else if (action === 'status') openStatusModal(id);
           else if (action === 'edit') loadProposalToForm(id);
           else if (action === 'delete') openDeleteModal(id);
@@ -1724,7 +1862,53 @@
         document.getElementById('btn-close-preview').addEventListener('click', () => {
           document.getElementById('modal-preview').classList.add('hidden');
         });
+        document.getElementById('print-area').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-preview-open-pdf]');
+          if (!btn) return;
+          const prop = proposals.find(item => item.id === btn.dataset.previewOpenPdf);
+          if (prop && prop.lampiran && prop.lampiran.scanPdf) openPdfViewer(prop.lampiran.scanPdf);
+        });
         document.getElementById('btn-print-proposal').addEventListener('click', () => window.print());
+
+        // PDF Scan Upload & Viewer Events
+        const pdfInput = document.getElementById('field-scan-pdf');
+        const pdfDropzone = document.getElementById('pdf-dropzone');
+        document.getElementById('btn-choose-pdf').addEventListener('click', () => pdfInput.click());
+        pdfInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) handlePdfFileSelected(e.target.files[0]);
+        });
+        pdfDropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          pdfDropzone.classList.add('border-navy-600', 'bg-navy-50/40');
+        });
+        pdfDropzone.addEventListener('dragleave', () => {
+          pdfDropzone.classList.remove('border-navy-600', 'bg-navy-50/40');
+        });
+        pdfDropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          pdfDropzone.classList.remove('border-navy-600', 'bg-navy-50/40');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handlePdfFileSelected(e.dataTransfer.files[0]);
+          }
+        });
+        document.getElementById('btn-preview-form-pdf').addEventListener('click', () => {
+          if (pendingPdfScan) openPdfViewer(pendingPdfScan);
+        });
+        document.getElementById('btn-remove-pdf').addEventListener('click', () => {
+          pendingPdfScan = null;
+          renderFormPdfPreview();
+          showToast('Lampiran PDF dihapus dari formulir.', 'info');
+        });
+        document.getElementById('btn-close-pdf-viewer').addEventListener('click', closePdfViewer);
+        document.getElementById('btn-download-pdf').addEventListener('click', () => {
+          if (!currentPdfDownloadMeta) return;
+          const a = document.createElement('a');
+          a.href = currentPdfDownloadMeta.blobUrl || currentPdfDownloadMeta.dataUrl;
+          a.download = currentPdfDownloadMeta.name || 'scan-proposal.pdf';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
 
         document.getElementById('btn-close-status').addEventListener('click', () => {
           document.getElementById('modal-status').classList.add('hidden');
