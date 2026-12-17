@@ -2,845 +2,450 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SiProposal — Pengajuan & Pelacakan Usulan Kecamatan Bunta</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SiProposal — Kecamatan Bunta</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="tailwind-config.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: 'Inter', system-ui, sans-serif; }
-    @media print {
-      body * { visibility: hidden !important; }
-      #print-area, #print-area * { visibility: visible !important; }
-      #print-area {
-        position: absolute !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 12mm 16mm !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-        box-shadow: none !important;
-      }
-      .no-print { display: none !important; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid #e2e8f0;
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Sembunyikan elemen injeksi eksternal */
+    iframe[src*="netlify"], div[id*="netlify"] {
+      display: none !important;
+      visibility: hidden !important;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col justify-between bg-slate-50 text-slate-800">
 
-  <!-- Top Navigation Bar -->
-  <header class="bg-navy-800 text-white shadow-sm sticky top-0 z-30 no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0">
-            <i data-lucide="landmark" class="w-5 h-5 text-amber-300"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">SiProposal — Kecamatan Bunta</h1>
-              <span id="db-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-700 text-slate-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                Menghubungkan DB...
-              </span>
-              <span id="role-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30">
-                Mode Pengusul
-              </span>
-            </div>
-            <p class="text-xs text-slate-300 truncate">Perbup Banggai No. 1 Tahun 2026 • Kabupaten Banggai</p>
-          </div>
+  <!-- TOP HEADER & DEVELOPER CREDIT -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-sky-900 via-sky-800 to-cyan-800 text-white shadow-md">
+    <!-- Developer Credit Bar -->
+    <div class="bg-sky-950/70 border-b border-sky-700/50 px-4 py-1.5">
+      <div class="max-w-5xl mx-auto flex items-center justify-between text-[11px] sm:text-xs text-sky-200">
+        <span class="font-medium tracking-wide">Pemerintah Kabupaten Banggai • Kecamatan Bunta</span>
+        <span class="font-semibold text-amber-300 tracking-wide">Develop by Djamaludin Musa, SKM</span>
+      </div>
+    </div>
+
+    <!-- Main Navbar -->
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-lg text-amber-300 shadow-inner group-hover:bg-white/20 transition">
+          SP
         </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">SiProposal Bunta</h1>
+          <p class="text-[11px] sm:text-xs text-sky-200 leading-tight">Layanan Pengajuan &amp; Telaah Proposal Digital</p>
+        </div>
+      </button>
 
-        <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full" aria-label="Navigasi Utama">
-          <!-- Pengusul Nav -->
-          <button type="button" data-tab="tracker" id="nav-tracker" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap bg-white/15 text-white">
-            <i data-lucide="search-check" class="w-4 h-4"></i>
-            <span>Lacak Usulan Saya</span>
-          </button>
+      <div class="flex items-center gap-2">
+        <button id="btnNavBack" type="button" onclick="goBackOneStep()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs sm:text-sm font-semibold transition border border-white/20" title="Kembali 1 Langkah">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>Kembali</span>
+        </button>
 
-          <!-- Admin Nav (hidden unless logged in) -->
-          <button type="button" data-tab="dashboard" id="nav-dashboard" class="nav-tab hidden px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap text-slate-200 hover:bg-white/10">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-            <span>Rekap Semua Usulan</span>
-          </button>
-
-          <button type="button" data-tab="form" id="nav-form" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap text-slate-200 hover:bg-white/10">
-            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-            <span id="form-tab-label">Ajukan Proposal</span>
-          </button>
-
-          <button type="button" data-tab="regulasi" id="nav-regulasi" class="nav-tab px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap text-slate-200 hover:bg-white/10">
-            <i data-lucide="book-open-check" class="w-4 h-4"></i>
-            <span>Katalog 22 Urusan</span>
-          </button>
-
-          <!-- Login / Logout Button -->
-          <button type="button" id="btn-auth-action" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 whitespace-nowrap bg-amber-500 hover:bg-amber-600 text-slate-950 ml-1">
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-            <span id="auth-btn-label">Login Admin</span>
-          </button>
-        </nav>
+        <button id="btnHeaderAdmin" type="button" onclick="navigateTo(isAdminLoggedIn ? 'admin-dashboard' : 'admin-login')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-sky-950 text-xs sm:text-sm font-bold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span id="headerAdminLabel">Login Admin</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
 
-    <!-- TAB 0: HALAMAN PENGUSUL — LACAK JEJAK USULAN SAYA -->
-    <section id="tab-tracker" class="space-y-6">
-      <!-- Hero Banner Pengusul -->
-      <div class="bg-gradient-to-r from-navy-800 to-navy-700 text-white rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div class="space-y-2 max-w-2xl">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-300 border border-amber-400/30">
-            Portal Pengusul • Kelompok, Desa/Kelurahan & Lembaga
+    <!-- VIEW 1: HOME / BERANDA -->
+    <section id="view-home" class="view-section fade-in space-y-6">
+      <div class="glass-card rounded-2xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+        <div class="max-w-2xl space-y-3">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">
+            Portal Resmi Pelayanan Proposal Kecamatan
           </span>
-          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Ajukan & Pantau Jejak Proposal Anda ke Camat Bunta</h2>
-          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            Mengacu pada <strong>Perbup Banggai No. 1 Tahun 2026</strong> (22 Urusan Pemerintahan & Pasal 17–18). Demi privasi penuh, pelacakan hanya terbuka bagi pemilik <strong>Nomor Usulan / ID</strong> resmi yang diberikan setelah mengirim usulan.
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Ajukan &amp; Pantau Status Proposal Secara Transparan
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            Layanan pengajuan proposal kegiatan, swakelola POKMAS, pengadaan bantuan barang melalui penyedia, maupun fasilitasi rekomendasi Kecamatan Bunta.
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-3 shrink-0">
-          <button type="button" id="btn-pengusul-ajukan" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold shadow-sm transition-colors inline-flex items-center gap-2">
-            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
-            Buat Proposal Baru
+
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button type="button" onclick="navigateTo('submit')" class="flex items-start gap-4 p-5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-left shadow-sm transition group">
+            <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            </div>
+            <div>
+              <div class="font-bold text-base sm:text-lg">Ajukan Proposal Baru</div>
+              <p class="text-xs sm:text-sm text-sky-100 mt-1">Isi formulir pengajuan, unggah scan PDF proposal, dan dapatkan kode lacak unik.</p>
+            </div>
           </button>
-          <button type="button" id="btn-pengusul-katalog" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium border border-white/20 transition-colors inline-flex items-center gap-2">
-            <i data-lucide="book-open" class="w-4 h-4"></i>
-            Lihat 22 Urusan
+
+          <button type="button" onclick="navigateTo('track')" class="flex items-start gap-4 p-5 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-sky-600 text-slate-800 text-left shadow-sm transition group">
+            <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+            </div>
+            <div>
+              <div class="font-bold text-base sm:text-lg text-slate-900">Lacak Status Proposal</div>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">Masukkan 3 karakter kode registrasi privat (contoh: <span class="font-mono font-bold text-sky-700">ab8</span>) untuk cek progres telaah.</p>
+            </div>
           </button>
         </div>
       </div>
 
-      <!-- Kotak Pencarian Jejak Usulan -->
-      <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base font-bold text-slate-900">Lacak Status & Disposisi Proposal Anda</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Masukkan persis <strong>ID Usulan</strong> (2 huruf kecil + 1 angka, contoh: <code class="bg-slate-100 px-1.5 py-0.5 rounded">ab8</code>) yang Anda terima setelah mengirim usulan.</p>
-          </div>
-          <button type="button" id="btn-sync-tracker" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition-colors">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            Perbarui Status
-          </button>
-        </div>
-
-        <form id="tracker-search-form" class="flex flex-col sm:flex-row gap-2.5">
-          <div class="relative flex-1">
-            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input id="tracker-id-input" type="text" placeholder="Masukkan ID Usulan persis (contoh: ab8)" class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-600" />
-          </div>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-800 text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 shrink-0">
-            <i data-lucide="radar" class="w-4 h-4"></i>
-            Lacak Proposal
-          </button>
-        </form>
-
-        <!-- Hasil Pencarian Tracking -->
-        <div id="tracker-search-result" class="hidden pt-2">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-
-      <!-- Riwayat Usulan dari Perangkat Ini -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Jejak Usulan Saya (Dari Perangkat Ini)</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Daftar proposal yang pernah Anda kirim atau simpan dari perangkat ini beserta progres disposisi Camat.</p>
-          </div>
-          <span id="my-proposals-count" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-navy-50 text-navy-700">0 Usulan</span>
-        </div>
-        <div id="my-proposals-list" class="divide-y divide-slate-200">
-          <!-- Populated by JS -->
+      <!-- Informasi Seksi Penelaah -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-sm">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Unit Seksi Penelaah Kecamatan Bunta</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-700">1. Seksi Pemerintahan</div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-700">2. Seksi Pemberdayaan Masyarakat Desa (PMD)</div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-700">3. Seksi Pembangunan</div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-700">4. Seksi Pelayanan Informasi &amp; Pengaduan (PIP)</div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-semibold text-slate-700 sm:col-span-2 lg:col-span-2">5. Seksi Ketentraman dan Ketertiban Umum</div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 1: DASHBOARD ADMIN KECAMATAN (REKAP SELURUH USULAN) -->
-    <section id="tab-dashboard" class="hidden space-y-6">
-      <!-- Admin Header Banner -->
-      <div class="bg-navy-900 text-white rounded-xl px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 text-xs sm:text-sm">
-          <i data-lucide="shield-check" class="w-5 h-5 text-amber-400 shrink-0"></i>
-          <span>
-            <strong>Dasbor Admin Kecamatan Bunta</strong> — Menampilkan rekapitulasi seluruh usulan masuk dari semua kelompok, desa/kelurahan, dan lembaga.
-          </span>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="btn-sync-db" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            Muat Ulang DB
-          </button>
-          <button type="button" id="btn-new-shortcut" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold transition-colors">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            Input Usulan
-          </button>
-        </div>
-      </div>
-
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Proposal Masuk</span>
-            <span class="p-2 rounded-lg bg-slate-100 text-slate-600"><i data-lucide="folder-kanban" class="w-4 h-4"></i></span>
-          </div>
-          <p id="kpi-total" class="text-2xl font-bold text-slate-900 mt-2">0</p>
-          <p class="text-xs text-slate-500 mt-1">Seluruh kelompok, desa & lembaga</p>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Proses Telaah Camat</span>
-            <span class="p-2 rounded-lg bg-amber-50 text-amber-600"><i data-lucide="clock-3" class="w-4 h-4"></i></span>
-          </div>
-          <p id="kpi-proses" class="text-2xl font-bold text-amber-700 mt-2">0</p>
-          <p class="text-xs text-slate-500 mt-1">Diajukan & Disposisi Seksi</p>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Disetujui / Prioritas</span>
-            <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="badge-check" class="w-4 h-4"></i></span>
-          </div>
-          <p id="kpi-disetujui" class="text-2xl font-bold text-emerald-700 mt-2">0</p>
-          <p class="text-xs text-slate-500 mt-1">Masuk skala prioritas Kecamatan</p>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Nilai RAB Usulan</span>
-            <span class="p-2 rounded-lg bg-blue-50 text-blue-600"><i data-lucide="wallet" class="w-4 h-4"></i></span>
-          </div>
-          <p id="kpi-anggaran" class="text-xl sm:text-2xl font-bold text-navy-700 mt-2">Rp 0</p>
-          <p class="text-xs text-slate-500 mt-1">Akumulasi estimasi biaya proposal</p>
-        </div>
-      </div>
-
-      <!-- Charts Row -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-semibold text-slate-800">Distribusi Status Proposal</h2>
-            <span class="text-xs text-slate-500">Real-time</span>
-          </div>
-          <div class="relative h-64">
-            <canvas id="chart-status"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-semibold text-slate-800">Proporsi Jenis Pengusul</h2>
-            <span class="text-xs text-slate-500">Kelompok / Lembaga / Desa</span>
-          </div>
-          <div class="relative h-64">
-            <canvas id="chart-kategori"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- Filter & Data Controls -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2.5 flex-1">
-            <div class="relative flex-1 min-w-[200px]">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="search-input" type="text" placeholder="Cari kelompok, desa, urusan Perbup, atau judul proposal..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600 focus:border-navy-600" />
+    <!-- VIEW 2: FORM PENGAJUAN PROPOSAL -->
+    <section id="view-submit" class="view-section hidden fade-in">
+      <div class="glass-card rounded-2xl shadow-sm overflow-hidden">
+        <!-- Submenu Top Bar + Tombol Exit -->
+        <div class="px-5 py-4 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goBackOneStep()" class="p-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 transition" title="Kembali 1 Langkah">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Formulir Pengajuan Proposal</h2>
+              <p class="text-xs text-slate-500">Lengkapi data pemohon dan unggah berkas PDF proposal</p>
             </div>
-            <select id="filter-status" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
-              <option value="">Semua Status</option>
-              <option value="Draft">Draft</option>
-              <option value="Diajukan">Diajukan</option>
-              <option value="Disposisi Seksi">Disposisi Seksi</option>
-              <option value="Perlu Perbaikan">Perlu Perbaikan</option>
-              <option value="Disetujui">Disetujui</option>
-            </select>
-            <select id="filter-kategori" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
-              <option value="">Semua Pengusul</option>
-              <option value="Kelompok Masyarakat">Kelompok Masyarakat</option>
-              <option value="Kelompok Tani / Nelayan / UMKM">Kelompok Tani / Nelayan / UMKM</option>
-              <option value="Ormas / Pemuda">Ormas / Pemuda</option>
-              <option value="Desa / Kelurahan">Desa / Kelurahan</option>
-              <option value="Lembaga Keagamaan / Pendidikan / Lainnya">Lembaga Keagamaan / Pendidikan / Lainnya</option>
-            </select>
-            <select id="filter-desa" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
-              <option value="">Semua Desa/Kelurahan</option>
-            </select>
-            <select id="filter-urusan" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-navy-600 max-w-[220px]">
-              <option value="">Semua Urusan</option>
-            </select>
+          </div>
+          <button type="button" onclick="exitSubmenuToHome()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition" title="Tutup Jendela &amp; Kembali ke Beranda">
+            <span>Exit</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="proposalForm" class="p-5 sm:p-7 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pemohon / Ketua Kelompok *</label>
+              <input type="text" id="applicantName" required placeholder="Contoh: Ahmad Sulaiman" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-600 focus:border-sky-600 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp / HP Aktif *</label>
+              <input type="tel" id="applicantPhone" required placeholder="Contoh: 0852xxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-600 focus:border-sky-600 text-sm" />
+            </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="btn-export-csv" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
-              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-              Ekspor CSV
-            </button>
-            <button type="button" id="btn-export-json" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              Ekspor JSON
-            </button>
-            <label class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              Impor JSON
-              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Asal Desa / Kelurahan *</label>
+              <input type="text" id="villageName" required placeholder="Contoh: Kelurahan Bunta I / Desa Pongian" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-600 focus:border-sky-600 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lembaga / POKMAS / Organisasi *</label>
+              <input type="text" id="organizationName" required placeholder="Contoh: POKMAS Maju Bersama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-600 focus:border-sky-600 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Judul Proposal / Usulan Kegiatan *</label>
+            <input type="text" id="proposalTitle" required placeholder="Tuliskan judul lengkap proposal Anda" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-600 focus:border-sky-600 text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Seksi Penelaah Tujuan *</label>
+              <select id="reviewSection" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-600 focus:border-sky-600 text-sm bg-white">
+                <option value="">-- Pilih Seksi Penelaah --</option>
+                <option value="Seksi Pemerintahan">Seksi Pemerintahan</option>
+                <option value="Seksi Pemberdayaan Masyarakat Desa (PMD)">Seksi Pemberdayaan Masyarakat Desa (PMD)</option>
+                <option value="Seksi Pembangunan">Seksi Pembangunan</option>
+                <option value="Seksi Pelayanan Informasi dan Pengaduan (PIP)">Seksi Pelayanan Informasi dan Pengaduan (PIP)</option>
+                <option value="Seksi Ketentraman dan Ketertiban Umum">Seksi Ketentraman dan Ketertiban Umum</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Mekanisme Pelaksanaan *</label>
+              <select id="executionMechanism" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-600 focus:border-sky-600 text-sm bg-white">
+                <option value="">-- Pilih Mekanisme --</option>
+                <option value="Swakelola POKMAS">Swakelola POKMAS</option>
+                <option value="Pengadaan Bantuan Barang/Peralatan Melalui Pihak Ke 3 (Penyedia)">Pengadaan Bantuan Barang/Peralatan Melalui Pihak Ke 3 (Penyedia)</option>
+                <option value="Bantuan Fasilitasi Kegiatan, Pelayanan/Rekomendasi Kecamatan">Bantuan Fasilitasi Kegiatan, Pelayanan/Rekomendasi Kecamatan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Estimasi Anggaran Diajukan (Rp)</label>
+              <input type="number" id="budgetAmount" min="0" placeholder="Contoh: 15000000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-600 focus:border-sky-600 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Unggah Dokumen Scan Proposal (PDF, Maks 10MB) *</label>
+              <input type="file" id="proposalPdf" accept="application/pdf" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100" />
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5">
+            <p class="text-xs font-bold text-amber-900">Checklist Kelengkapan Berkas Fisik / Digital:</p>
+            <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="chkSuratPengantar" required class="mt-0.5 rounded text-sky-700 focus:ring-sky-600" />
+              <span>Surat Permohonan Resmi yang ditandatangani Ketua &amp; Sekretaris serta diketahui Pemerintah Desa/Kelurahan.</span>
+            </label>
+            <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="chkMusdes" required class="mt-0.5 rounded text-sky-700 focus:ring-sky-600" />
+              <span>Berita Acara Musdes / Musrenbang Desa atau Kelurahan.</span>
+            </label>
+            <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="chkRab" required class="mt-0.5 rounded text-sky-700 focus:ring-sky-600" />
+              <span>Rencana Anggaran Biaya (RAB), SK Kepengurusan, dan Fotokopi KTP Pengurus.</span>
             </label>
           </div>
-        </div>
 
-        <!-- Mode Pengelompokan Rekap -->
-        <div class="px-4 sm:px-5 py-3 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
-            <i data-lucide="layers" class="w-4 h-4 text-navy-700"></i>
-            <span>Kelompokkan Rekap:</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5" id="groupby-controls">
-            <button type="button" data-groupby="desa-urusan" class="groupby-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-navy-700 text-white transition-colors">Desa &amp; Urusan</button>
-            <button type="button" data-groupby="desa" class="groupby-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition-colors">Per Desa</button>
-            <button type="button" data-groupby="urusan" class="groupby-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition-colors">Per Urusan</button>
-            <button type="button" data-groupby="none" class="groupby-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition-colors">Semua Daftar</button>
-          </div>
-        </div>
-
-        <!-- Table -->
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                <th class="py-3 px-4">Kode & No. Surat</th>
-                <th class="py-3 px-4">Pengusul & Wilayah</th>
-                <th class="py-3 px-4">Judul & Bidang Urusan (Perbup 1/2026)</th>
-                <th class="py-3 px-4">RAB & Berkas</th>
-                <th class="py-3 px-4">Status</th>
-                <th class="py-3 px-4 text-right">Aksi Admin</th>
-              </tr>
-            </thead>
-            <tbody id="proposal-table-body" class="divide-y divide-slate-200 text-sm">
-              <!-- Populated by JS -->
-            </tbody>
-          </table>
-        </div>
-        <div id="empty-state" class="hidden p-10 text-center space-y-3">
-          <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-            <i data-lucide="file-search" class="w-6 h-6"></i>
-          </div>
-          <div>
-            <p class="text-sm font-medium text-slate-700">Belum ada proposal yang ditampilkan.</p>
-            <p class="text-xs text-slate-500 mt-1">Ajukan proposal baru atau muat 3 contoh data awal ke database.</p>
-          </div>
-          <button type="button" id="btn-seed-samples" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-50 hover:bg-navy-100 text-navy-700 text-xs font-semibold border border-navy-200 transition-colors">
-            <i data-lucide="database" class="w-3.5 h-3.5"></i>
-            Muat 3 Contoh Proposal ke Database
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: FORM PENGAJUAN PROPOSAL -->
-    <section id="tab-form" class="hidden">
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 id="form-heading" class="text-base sm:text-lg font-bold text-slate-900">Formulir Pengajuan Proposal ke Camat Bunta</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Sesuai Lampiran 22 Urusan Pemerintahan & Pasal 17–18 Perbup Banggai No. 1 Tahun 2026.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-medium text-slate-600">Kelengkapan Berkas:</span>
-            <span id="lampiran-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">0/6 Dokumen</span>
-          </div>
-        </div>
-
-        <form id="proposal-form" class="p-6 space-y-8" novalidate>
-          <input type="hidden" id="field-id" />
-
-          <!-- Bagian 1 -->
-          <div class="space-y-4">
-            <div class="flex items-center gap-2 pb-2 border-b border-slate-200">
-              <span class="w-6 h-6 rounded-full bg-navy-700 text-white text-xs font-bold flex items-center justify-center">1</span>
-              <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Identitas Kelompok / Pihak Pengusul</h3>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="field-jenis-pengusul" class="block text-xs font-semibold text-slate-700 mb-1">Jenis Pengusul <span class="text-red-500">*</span></label>
-                <select id="field-jenis-pengusul" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
-                  <option value="Kelompok Masyarakat">Kelompok Masyarakat (Pokmas / LPM / KUBE / dll.)</option>
-                  <option value="Kelompok Tani / Nelayan / UMKM">Kelompok Tani / Nelayan / Pelaku Usaha Mikro (UMKM)</option>
-                  <option value="Ormas / Pemuda">Organisasi Kemasyarakatan / Karang Taruna / Pramuka</option>
-                  <option value="Desa / Kelurahan">Pemerintah Desa / Kelurahan</option>
-                  <option value="Lembaga Keagamaan / Pendidikan / Lainnya">Lembaga Keagamaan / Pendidikan / Pihak Lainnya</option>
-                </select>
-              </div>
-              <div>
-                <label for="field-nama-pengusul" class="block text-xs font-semibold text-slate-700 mb-1">Nama Kelompok / Organisasi / Lembaga <span class="text-red-500">*</span></label>
-                <input id="field-nama-pengusul" type="text" required placeholder="Contoh: Kelompok Nelayan Bahari / Poktan Sumber Makmur" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
-              </div>
-              <div>
-                <label for="field-wilayah" class="block text-xs font-semibold text-slate-700 mb-1">Desa / Kelurahan Asal (Kec. Bunta) <span class="text-red-500">*</span></label>
-                <input id="field-wilayah" type="text" required placeholder="Contoh: Desa Pongian / Kelurahan Bunta I, Kec. Bunta" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
-              </div>
-              <div>
-                <label for="field-tujuan-camat" class="block text-xs font-semibold text-slate-700 mb-1">Ditujukan Kepada <span class="text-red-500">*</span></label>
-                <input id="field-tujuan-camat" type="text" required value="Camat Bunta (Kabupaten Banggai)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
-              </div>
-              <div>
-                <label for="field-nomor" class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat Permohonan <span class="text-red-500">*</span></label>
-                <input id="field-nomor" type="text" required placeholder="Contoh: 012/POKMAS/XI/2026" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
-              </div>
-              <div>
-                <label for="field-tanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pengajuan <span class="text-red-500">*</span></label>
-                <input id="field-tanggal" type="date" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
-              </div>
-              <div>
-                <label for="field-ketua" class="block text-xs font-semibold text-slate-700 mb-1">Nama Ketua / Penanggung Jawab <span class="text-red-500">*</span></label>
-                <input id="field-ketua" type="text" required placeholder="Nama lengkap penandatangan proposal" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
-              </div>
-              <div>
-                <label for="field-kontak" class="block text-xs font-semibold text-slate-700 mb-1">No. HP / WhatsApp Narahubung</label>
-                <input id="field-kontak" type="text" placeholder="Contoh: 0852-xxxx-xxxx" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
-                <p class="text-[11px] text-amber-700 mt-1 font-medium">Pastikan nomor aktif untuk dihubungi untuk verifikasi.</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bagian 2 -->
-          <div class="space-y-4">
-            <div class="flex items-center gap-2 pb-2 border-b border-slate-200">
-              <span class="w-6 h-6 rounded-full bg-navy-700 text-white text-xs font-bold flex items-center justify-center">2</span>
-              <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Bidang Urusan & Rincian Kegiatan (Lampiran Perbup No. 1/2026)</h3>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="field-urusan" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Bidang Urusan (1–22 Perbup 1/2026) <span class="text-red-500">*</span></label>
-                <select id="field-urusan" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
-                  <!-- Populated by JS -->
-                </select>
-              </div>
-              <div>
-                <label for="field-subkegiatan" class="block text-xs font-semibold text-slate-700 mb-1">Rincian Kegiatan / Kewenangan Sesuai Lampiran <span class="text-red-500">*</span></label>
-                <select id="field-subkegiatan" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
-                  <!-- Populated dynamically -->
-                </select>
-              </div>
-              <div class="md:col-span-2">
-                <label for="field-judul" class="block text-xs font-semibold text-slate-700 mb-1">Judul Proposal Spesifik <span class="text-red-500">*</span></label>
-                <input id="field-judul" type="text" required placeholder="Contoh: Proposal Pengadaan Cool Box & Freezer untuk Kelompok Nelayan Skala Mikro Desa Pongian" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
-              </div>
-              <div>
-                <label for="field-mekanisme" class="block text-xs font-semibold text-slate-700 mb-1">Mekanisme Pelaksanaan (Pasal 17–18) <span class="text-red-500">*</span></label>
-                <select id="field-mekanisme" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
-                  <option value="Swakelola POKMAS">Swakelola POKMAS</option>
-                  <option value="Pengadaan Bantuan Barang/Peralatan Melalui Pihak Ke 3 (Penyedia)">Pengadaan Bantuan Barang/Peralatan Melalui Pihak Ke 3 (Penyedia)</option>
-                  <option value="Bantuan Fasilitasi Kegiatan, Pelayanan/Rekomendasi Kecamatan">Bantuan Fasilitasi Kegiatan, Pelayanan/Rekomendasi Kecamatan</option>
-                </select>
-              </div>
-              <div>
-                <label for="field-seksi" class="block text-xs font-semibold text-slate-700 mb-1">Seksi Penelaah / Unit Terkait di Kantor Camat <span class="text-red-500">*</span></label>
-                <select id="field-seksi" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
-                  <option value="Seksi Pemerintahan">Seksi Pemerintahan</option>
-                  <option value="Seksi Pemberdayaan Masyarakat Desa (PMD)">Seksi Pemberdayaan Masyarakat Desa (PMD)</option>
-                  <option value="Seksi Pembangunan">Seksi Pembangunan</option>
-                  <option value="Seksi Pelayanan Informasi dan Pengaduan (PIP)">Seksi Pelayanan Informasi dan Pengaduan (PIP)</option>
-                  <option value="Seksi Ketentraman dan Ketertiban Umum">Seksi Ketentraman dan Ketertiban Umum</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Kriteria Pasal 17 & 18 -->
-            <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
-              <p class="text-xs font-semibold text-slate-700 mb-2">Kesesuaian Kriteria Pelaksanaan (Pasal 17 ayat 2 & Pasal 18 ayat 3 Perbup Banggai No. 1/2026):</p>
-              <div id="kriteria-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
-                <!-- Populated by JS -->
-              </div>
-            </div>
-
-            <div>
-              <label for="field-urgensi" class="block text-xs font-semibold text-slate-700 mb-1">Latar Belakang, Tujuan & Manfaat bagi Masyarakat <span class="text-red-500">*</span></label>
-              <textarea id="field-urgensi" rows="3" required placeholder="Jelaskan kondisi eksisting, kebutuhan mendesak kelompok/desa, serta dampak positif jika usulan masuk skala prioritas Kecamatan..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600"></textarea>
-            </div>
-          </div>
-
-          <!-- Bagian 3 -->
-          <div class="space-y-4">
-            <div class="flex items-center gap-2 pb-2 border-b border-slate-200">
-              <span class="w-6 h-6 rounded-full bg-navy-700 text-white text-xs font-bold flex items-center justify-center">3</span>
-              <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Penerima Manfaat, Lokasi & Rencana Anggaran (RAB)</h3>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="field-anggota" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Anggota / Penerima Manfaat (Orang)</label>
-                <input id="field-anggota" type="number" min="1" value="25" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
-              </div>
-              <div>
-                <label for="field-anggaran" class="block text-xs font-semibold text-slate-700 mb-1">Estimasi Nilai Usulan / RAB (Rp)</label>
-                <input id="field-anggaran" type="number" min="0" step="100000" value="15000000" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
-              </div>
-              <div>
-                <label for="field-lokasi" class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Kegiatan (Dibatasi di Wilayah Desa/Kelurahan Kec. Bunta)</label>
-                <textarea id="field-lokasi" rows="2" placeholder="Contoh: Dusun II Desa Pongian, Kec. Bunta (lahan/lokasi jelas dan tidak tumpang tindih)." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600"></textarea>
-              </div>
-              <div>
-                <label for="field-swadaya" class="block text-xs font-semibold text-slate-700 mb-1">Kesiapan Swadaya Kelompok & Rencana Pemeliharaan</label>
-                <textarea id="field-swadaya" rows="2" placeholder="Contoh: Kelompok menyiapkan tenaga kerja lokal dan siap didampingi Tenaga Pendamping Kecamatan." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <!-- Bagian 4 -->
-          <div class="space-y-4">
-            <div class="flex items-center gap-2 pb-2 border-b border-slate-200">
-              <span class="w-6 h-6 rounded-full bg-navy-700 text-white text-xs font-bold flex items-center justify-center">4</span>
-              <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide">Checklist Kelengkapan Berkas Proposal</h3>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                <input type="checkbox" id="lamp-suratPermohonan" class="lampiran-chk mt-0.5 rounded text-navy-700 focus:ring-navy-600" />
-                <span class="text-xs text-slate-700"><strong class="block text-slate-900">Surat Permohonan ke Camat</strong>Ditandatangani Ketua & diketahui Kades/Lurah.</span>
-              </label>
-              <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                <input type="checkbox" id="lamp-naskahProposal" class="lampiran-chk mt-0.5 rounded text-navy-700 focus:ring-navy-600" />
-                <span class="text-xs text-slate-700"><strong class="block text-slate-900">Naskah Proposal Lengkap</strong>Latar belakang, tujuan, dan rencana pelaksanaan.</span>
-              </label>
-              <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                <input type="checkbox" id="lamp-legalitas" class="lampiran-chk mt-0.5 rounded text-navy-700 focus:ring-navy-600" />
-                <span class="text-xs text-slate-700"><strong class="block text-slate-900">SK / Legalitas Kelompok</strong>Susunan pengurus & alamat di lokasi kegiatan.</span>
-              </label>
-              <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                <input type="checkbox" id="lamp-rab" class="lampiran-chk mt-0.5 rounded text-navy-700 focus:ring-navy-600" />
-                <span class="text-xs text-slate-700"><strong class="block text-slate-900">Rincian Anggaran Biaya (RAB)</strong>Estimasi kebutuhan sesuai standar harga daerah.</span>
-              </label>
-              <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                <input type="checkbox" id="lamp-dokumentasi" class="lampiran-chk mt-0.5 rounded text-navy-700 focus:ring-navy-600" />
-                <span class="text-xs text-slate-700"><strong class="block text-slate-900">Dokumentasi / Titik Lokasi</strong>Foto kondisi eksisting & KTP pengurus.</span>
-              </label>
-              <label class="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-                <input type="checkbox" id="lamp-beritaAcaraMusdes" class="lampiran-chk mt-0.5 rounded text-navy-700 focus:ring-navy-600" />
-                <span class="text-xs text-slate-700"><strong class="block text-slate-900">Berita Acara Musdes / Musrenbang</strong>Berita Acara Musdes/Musrembang Desa/Kelurahan yang memuat usulan tersebut.</span>
-              </label>
-            </div>
-
-            <!-- Upload Scan Proposal PDF -->
-            <div class="pt-2">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <label for="field-scan-pdf" class="text-xs sm:text-sm font-semibold text-slate-800 flex items-center gap-1.5">
-                  <i data-lucide="file-up" class="w-4 h-4 text-rose-600"></i>
-                  Upload Dokumen Scan Proposal (Format PDF)
-                </label>
-                <span class="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">Format .pdf • Maks. 2 MB</span>
-              </div>
-
-              <div id="pdf-dropzone" class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 hover:bg-slate-50 hover:border-navy-400 transition-colors p-4 text-center">
-                <input type="file" id="field-scan-pdf" accept="application/pdf,.pdf" class="hidden" />
-                <div id="pdf-upload-empty" class="space-y-2">
-                  <div class="mx-auto w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center">
-                    <i data-lucide="file-text" class="w-5 h-5"></i>
-                  </div>
-                  <p class="text-xs text-slate-600">
-                    Seret &amp; lepas file scan proposal PDF ke sini, atau
-                    <button type="button" id="btn-choose-pdf" class="font-semibold text-navy-700 hover:underline">pilih file dari perangkat</button>.
-                  </p>
-                  <p class="text-[11px] text-slate-400">Gabungkan surat permohonan, naskah proposal, RAB, dan berita acara dalam 1 file PDF.</p>
-                </div>
-
-                <div id="pdf-file-preview" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200 rounded-lg p-3 text-left">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
-                      <i data-lucide="file-check-2" class="w-5 h-5"></i>
-                    </div>
-                    <div class="min-w-0">
-                      <p id="pdf-file-name" class="text-xs font-bold text-slate-900 truncate">proposal.pdf</p>
-                      <p id="pdf-file-size" class="text-[11px] text-slate-500">0 KB • Siap dilampirkan</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" id="btn-preview-form-pdf" class="px-2.5 py-1.5 rounded-lg bg-navy-50 hover:bg-navy-100 text-navy-700 text-xs font-semibold inline-flex items-center gap-1 transition-colors">
-                      <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                      Lihat PDF
-                    </button>
-                    <button type="button" id="btn-remove-pdf" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold inline-flex items-center gap-1 transition-colors">
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                      Hapus
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Form Actions -->
-          <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <button type="button" id="btn-reset-form" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors">
-              Reset Formulir
+          <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
+            <button type="button" onclick="goBackOneStep()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold transition">
+              Batal / Kembali
             </button>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <button type="button" id="btn-save-draft" class="px-4 py-2 text-sm font-medium text-navy-700 bg-navy-50 hover:bg-navy-100 border border-navy-200 rounded-lg transition-colors inline-flex items-center gap-1.5">
-                <i data-lucide="save" class="w-4 h-4"></i>
-                Simpan Draft
-              </button>
-              <button type="submit" id="btn-submit-proposal" class="px-5 py-2 text-sm font-semibold text-white bg-navy-700 hover:bg-navy-800 rounded-lg shadow-sm transition-colors inline-flex items-center gap-1.5">
-                <i data-lucide="send" class="w-4 h-4"></i>
-                Ajukan ke Camat
-              </button>
-            </div>
+            <button type="submit" id="btnSubmitProposal" class="px-6 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-bold shadow-sm transition">
+              Kirim Pengajuan Proposal
+            </button>
           </div>
         </form>
       </div>
     </section>
 
-    <!-- TAB 3: KATALOG 22 URUSAN PERBUP NO. 1 TAHUN 2026 -->
-    <section id="tab-regulasi" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-sm font-bold text-navy-800 mb-1.5">Pasal 15 — Skala Prioritas Usulan</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Camat menyusun skala prioritas program dan kegiatan pelimpahan setiap tahun berdasarkan usulan prioritas Desa/Kelurahan menggunakan pemeringkatan usulan yang disepakati bersama.
-          </p>
+    <!-- VIEW 3: LACAK PROPOSAL -->
+    <section id="view-track" class="view-section hidden fade-in">
+      <div class="glass-card rounded-2xl shadow-sm overflow-hidden max-w-2xl mx-auto">
+        <!-- Submenu Top Bar + Tombol Exit -->
+        <div class="px-5 py-4 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goBackOneStep()" class="p-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 transition" title="Kembali 1 Langkah">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Lacak Progres Proposal</h2>
+              <p class="text-xs text-slate-500">Gunakan 3 karakter kode lacak privat Anda</p>
+            </div>
+          </div>
+          <button type="button" onclick="exitSubmenuToHome()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition" title="Tutup Jendela">
+            <span>Exit</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
         </div>
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-sm font-bold text-navy-800 mb-1.5">Pasal 17–18 — Swakelola & Kelompok Masyarakat</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Kegiatan diutamakan secara swakelola (Tipe 3 & 4 untuk konstruksi berskala kecil, tidak butuh teknologi/kajian teknis tinggi, memaksimalkan SDM lokal) atau melalui penyedia dengan melibatkan badan usaha/kelompok masyarakat setempat.
-          </p>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-          <h3 class="text-sm font-bold text-navy-800 mb-1.5">Pasal 24 — Tenaga Pendamping Kecamatan</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Pelaksanaan kegiatan didampingi 2 orang Tenaga Pendamping Kecamatan (bidang pemberdayaan & konstruksi) untuk memfasilitasi perencanaan, pemantauan swakelola, hingga pelaporan.
-          </p>
+
+        <div class="p-5 sm:p-7 space-y-5">
+          <form id="trackForm" class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="trackingCodeInput" maxlength="3" required placeholder="Kode 3 digit (misal: ab8)" class="flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-600 font-mono text-lg font-bold tracking-widest lowercase text-center sm:text-left" />
+            <button type="submit" id="btnSearchTrack" class="px-6 py-3 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-bold shadow-sm transition">
+              Cek Status
+            </button>
+          </form>
+
+          <div id="trackResultContainer" class="hidden"></div>
         </div>
       </div>
+    </section>
 
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Daftar 22 Urusan Pemerintahan (Lampiran Perbup Banggai No. 1 Tahun 2026)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Klik "Ajukan Kegiatan Ini" pada urusan yang sesuai untuk langsung mengisi formulir proposal.</p>
+    <!-- VIEW 4: LOGIN ADMIN (DENGAN FITUR LIHAT KETIKAN PASSWORD) -->
+    <section id="view-admin-login" class="view-section hidden fade-in">
+      <div class="glass-card rounded-2xl shadow-sm overflow-hidden max-w-md mx-auto">
+        <!-- Submenu Top Bar + Tombol Exit -->
+        <div class="px-5 py-4 bg-slate-100 border-b border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goBackOneStep()" class="p-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 transition" title="Kembali 1 Langkah">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Login Admin Kecamatan</h2>
+              <p class="text-[11px] text-slate-500">Verifikasi &amp; Disposisi Proposal</p>
+            </div>
           </div>
-          <div class="relative w-full sm:w-72">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="catalog-search" type="text" placeholder="Cari urusan atau sub-kegiatan..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
+          <button type="button" onclick="exitSubmenuToHome()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition" title="Tutup Jendela Login">
+            <span>Exit</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="adminLoginForm" class="p-6 space-y-4">
+          <div>
+            <label for="adminUsername" class="block text-xs font-bold text-slate-700 mb-1">Username Admin</label>
+            <input type="text" id="adminUsername" autocomplete="username" required placeholder="Masukkan username admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-600 focus:border-sky-600 text-sm" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="adminPassword" class="block text-xs font-bold text-slate-700">Password Admin</label>
+              <span id="passwordVisibilityHint" class="text-[11px] font-medium text-slate-400">Tersamar</span>
+            </div>
+            <div class="relative">
+              <input type="password" id="adminPassword" autocomplete="current-password" required placeholder="Masukkan password" class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-600 focus:border-sky-600 text-sm" />
+              <button type="button" id="toggleAdminPasswordBtn" onclick="toggleAdminPasswordVisibility()" aria-label="Lihat hasil ketikan password" title="Tampilkan / Sembunyikan Password" class="absolute inset-y-0 right-0 px-3.5 flex items-center justify-center text-slate-500 hover:text-sky-700 focus:outline-none">
+                <!-- Icon Mata Terbuka (Lihat Password) -->
+                <svg id="iconEyeOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <!-- Icon Mata Dicoret (Sembunyikan Password) -->
+                <svg id="iconEyeClosed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+            <label class="mt-2 inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="chkShowPassword" onchange="toggleAdminPasswordVisibility(this.checked)" class="rounded text-sky-700 focus:ring-sky-600" />
+              <span>Tampilkan ketikan password sebelum masuk</span>
+            </label>
+          </div>
+
+          <div id="adminLoginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+
+          <button type="submit" id="btnSubmitAdminLogin" class="w-full py-2.5 px-4 rounded-xl bg-sky-800 hover:bg-sky-900 text-white text-sm font-bold shadow-sm transition">
+            Masuk Admin
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 5: DASHBOARD ADMIN -->
+    <section id="view-admin-dashboard" class="view-section hidden fade-in space-y-5">
+      <div class="glass-card rounded-2xl shadow-sm overflow-hidden">
+        <!-- Submenu Top Bar + Tombol Exit -->
+        <div class="px-5 py-4 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="goBackOneStep()" class="p-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 transition" title="Kembali 1 Langkah">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Panel Verifikasi Admin SiProposal</h2>
+              <p class="text-xs text-slate-500">Kelola disposisi seksi penelaah &amp; pembaruan status</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="loadAdminProposals()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-700 transition">
+              Muat Ulang
+            </button>
+            <button type="button" onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+              Logout
+            </button>
+            <button type="button" onclick="exitSubmenuToHome()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition" title="Tutup Panel Admin ke Beranda">
+              <span>Exit</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
           </div>
         </div>
-        <div id="catalog-list" class="divide-y divide-slate-200">
-          <!-- Populated by JS -->
+
+        <!-- Filter Bar -->
+        <div class="p-4 sm:p-5 border-b border-slate-200 bg-white flex flex-col sm:flex-row gap-3">
+          <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="Cari kode lacak, pemohon, desa/kelurahan, atau judul..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm" />
+          <select id="adminFilterStatus" onchange="renderAdminTable()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white">
+            <option value="ALL">Semua Status</option>
+            <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+            <option value="Sedang Ditelaah Seksi">Sedang Ditelaah Seksi</option>
+            <option value="Perlu Perbaikan Berkas">Perlu Perbaikan Berkas</option>
+            <option value="Disetujui / Direkomendasikan">Disetujui / Direkomendasikan</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
+        </div>
+
+        <!-- Tabel / Daftar Proposal -->
+        <div id="adminProposalsContainer" class="p-4 sm:p-5 space-y-3">
+          <p class="text-sm text-slate-500 text-center py-6">Memuat data proposal...</p>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- MODAL: LOGIN ADMIN KECAMATAN -->
-  <div id="modal-login" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
-      <div class="px-5 py-4 bg-navy-800 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i>
-          <h3 class="text-sm font-bold">Login Admin Kecamatan Bunta</h3>
+  <!-- MODAL KODE REGISTRASI SUKSES -->
+  <div id="successModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl relative fade-in">
+      <button type="button" onclick="closeModal('successModal')" class="absolute top-4 right-4 p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 transition" title="Tutup Jendela">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <div class="text-center space-y-3 pt-2">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
         </div>
-        <button type="button" id="btn-close-login" class="text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <form id="login-form" class="p-5 space-y-4">
-        <p class="text-xs text-slate-600">Masuk untuk melihat rekap seluruh usulan kecamatan, memberi disposisi, dan mengelola data.</p>
-        <div>
-          <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">Username Admin</label>
-          <input id="login-username" type="text" required autocomplete="username" placeholder="Masukkan username" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
+        <h3 class="text-lg font-extrabold text-slate-900">Proposal Berhasil Dikirim!</h3>
+        <p class="text-xs text-slate-600">Simpan kode pelacakan privat 3-karakter berikut untuk memantau status proposal Anda:</p>
+        <div class="py-3 px-4 rounded-xl bg-sky-50 border-2 border-dashed border-sky-400">
+          <span id="generatedCodeDisplay" class="font-mono text-3xl font-extrabold tracking-widest text-sky-900">ab8</span>
         </div>
-        <div>
-          <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
-          <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600" />
-        </div>
-        <div id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-          Username atau password salah.
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" id="btn-cancel-login" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
-          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-navy-700 hover:bg-navy-800 rounded-lg inline-flex items-center gap-1.5">
-            <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-            Masuk Admin
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: PRATINJAU & CETAK PROPOSAL -->
-  <div id="modal-preview" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6">
-    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden my-4">
-      <div class="px-5 py-3.5 bg-navy-800 text-white flex flex-wrap items-center justify-between gap-2 no-print">
-        <div class="flex items-center gap-2">
-          <i data-lucide="file-text" class="w-4 h-4 text-amber-300"></i>
-          <span class="text-sm font-semibold">Pratinjau Surat Permohonan & Proposal</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="btn-print-proposal" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
-            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-            Cetak / Simpan PDF
-          </button>
-          <button type="button" id="btn-close-preview" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-200" aria-label="Tutup pratinjau">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-      <div id="print-area" class="p-6 sm:p-10 text-slate-900 text-sm leading-relaxed space-y-5">
-        <!-- Populated dynamically -->
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: UPDATE STATUS VERIFIKASI / DISPOSISI (ADMIN ONLY) -->
-  <div id="modal-status" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-slate-900">Disposisi & Status Proposal</h3>
-        <button type="button" id="btn-close-status" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <form id="status-form" class="p-5 space-y-4">
-        <input type="hidden" id="status-proposal-id" />
-        <div>
-          <p id="status-proposal-title" class="text-xs font-semibold text-navy-700 bg-navy-50 p-2.5 rounded-lg"></p>
-        </div>
-        <div>
-          <label for="status-select" class="block text-xs font-semibold text-slate-700 mb-1">Status Tahapan</label>
-          <select id="status-select" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-navy-600">
-            <option value="Draft">Draft</option>
-            <option value="Diajukan">Diajukan</option>
-            <option value="Disposisi Seksi">Disposisi Seksi</option>
-            <option value="Perlu Perbaikan">Perlu Perbaikan</option>
-            <option value="Disetujui">Disetujui</option>
-          </select>
-        </div>
-        <div>
-          <label for="status-catatan" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Disposisi Camat / Tenaga Pendamping</label>
-          <textarea id="status-catatan" rows="3" placeholder="Tuliskan arahan disposisi ke seksi terkait atau catatan perbaikan berkas..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy-600"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="btn-cancel-status" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
-          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-navy-700 hover:bg-navy-800 rounded-lg">Simpan Status</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: KONFIRMASI HAPUS (ADMIN ONLY) -->
-  <div id="modal-delete" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-xl shadow-xl max-w-sm w-full p-5 space-y-4">
-      <div class="flex items-start gap-3">
-        <div class="p-2 rounded-full bg-red-100 text-red-600 shrink-0"><i data-lucide="alert-triangle" class="w-5 h-5"></i></div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Hapus Proposal?</h3>
-          <p id="delete-proposal-desc" class="text-xs text-slate-600 mt-1">Tindakan ini akan menghapus data proposal dari database secara permanen.</p>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2">
-        <button type="button" id="btn-cancel-delete" class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
-        <button type="button" id="btn-confirm-delete" class="px-3.5 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg">Ya, Hapus</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: KONFIRMASI BERHASIL MENGUSUL (NAMA PENGUSUL & NOMOR USULAN 2 DIGIT) -->
-  <div id="modal-submit-success" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
-      <div class="px-5 py-4 bg-emerald-700 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-200"></i>
-          <h3 id="success-modal-title" class="text-sm font-bold">Usulan Berhasil Diajukan!</h3>
-        </div>
-        <button type="button" id="btn-close-success" class="text-emerald-100 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="p-5 space-y-4">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Simpan informasi berikut agar Anda lebih mudah melacak status dan disposisi usulan Anda:
-        </p>
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-          <div>
-            <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-500 block">Nama Pengusul</span>
-            <p id="success-nama-pengusul" class="text-sm font-bold text-slate-900 mt-0.5">-</p>
-          </div>
-          <div class="pt-2 border-t border-slate-200">
-            <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-500 block">ID Usulan (Untuk Pelacakan Privat)</span>
-            <p id="success-nomor-usulan" class="text-3xl font-extrabold font-mono text-navy-800 tracking-widest mt-0.5">ab8</p>
-            <p id="success-kode-tracking" class="hidden"></p>
-          </div>
-        </div>
-        <div class="flex flex-wrap justify-end gap-2 pt-1">
-          <button type="button" id="btn-copy-usulan" class="px-3.5 py-2 text-xs font-semibold text-navy-700 bg-navy-50 hover:bg-navy-100 border border-navy-200 rounded-lg inline-flex items-center gap-1.5">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            Salin Nama &amp; Nomor
-          </button>
-          <button type="button" id="btn-done-success" class="px-4 py-2 text-xs font-semibold text-white bg-navy-700 hover:bg-navy-800 rounded-lg inline-flex items-center gap-1.5">
-            <i data-lucide="radar" class="w-3.5 h-3.5"></i>
-            Lacak Usulan Saya
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: POP-UP PERINGATAN NOMOR HP AKTIF -->
-  <div id="modal-hp-notice" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 border-t-4 border-amber-500">
-      <div class="flex items-start gap-3">
-        <div class="p-2.5 rounded-full bg-amber-100 text-amber-700 shrink-0">
-          <i data-lucide="phone-call" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Perhatian Nomor HP / WhatsApp</h3>
-          <p class="text-xs sm:text-sm text-slate-700 mt-1.5 leading-relaxed font-medium">
-            Pastikan nomor aktif untuk dihubungi untuk verifikasi.
-          </p>
-        </div>
-      </div>
-      <div class="flex justify-end">
-        <button type="button" id="btn-close-hp-notice" class="px-4 py-2 text-xs font-semibold text-white bg-navy-700 hover:bg-navy-800 rounded-lg">
-          Mengerti, Lanjut Isi
+        <p class="text-[11px] text-amber-700 font-medium">Kode ini bersifat rahasia dan tidak berurutan. Jangan dibagikan kepada pihak yang tidak berkepentingan.</p>
+        <button type="button" onclick="closeModal('successModal'); exitSubmenuToHome();" class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-bold transition">
+          Selesai &amp; Kembali ke Beranda
         </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: PRATINJAU DOKUMEN SCAN PDF -->
-  <div id="modal-pdf-viewer" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full flex flex-col overflow-hidden max-h-[90vh]">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="p-2 rounded-lg bg-rose-100 text-rose-700 shrink-0">
-            <i data-lucide="file-text" class="w-4 h-4"></i>
-          </div>
-          <div class="min-w-0">
-            <h3 id="pdf-viewer-title" class="text-sm font-bold text-slate-900 truncate">Dokumen Scan Proposal</h3>
-            <p id="pdf-viewer-meta" class="text-[11px] text-slate-500">Format PDF</p>
-          </div>
+  <!-- MODAL UPDATE STATUS ADMIN -->
+  <div id="adminEditModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl relative fade-in">
+      <button type="button" onclick="closeModal('adminEditModal')" class="absolute top-4 right-4 p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 transition" title="Tutup Jendela">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <h3 class="text-base font-extrabold text-slate-900 pr-8">Update Telaah &amp; Status Proposal</h3>
+      <p id="editModalSubtitle" class="text-xs text-slate-500 mt-0.5 mb-4"></p>
+
+      <form id="adminUpdateForm" class="space-y-4">
+        <input type="hidden" id="editProposalId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Status Proposal</label>
+          <select id="editStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+            <option value="Sedang Ditelaah Seksi">Sedang Ditelaah Seksi</option>
+            <option value="Perlu Perbaikan Berkas">Perlu Perbaikan Berkas</option>
+            <option value="Disetujui / Direkomendasikan">Disetujui / Direkomendasikan</option>
+            <option value="Ditolak">Ditolak</option>
+          </select>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="btn-download-pdf" class="px-3 py-1.5 rounded-lg bg-navy-700 hover:bg-navy-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            Unduh PDF
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Hasil Telaah / Disposisi Admin</label>
+          <textarea id="editAdminNotes" rows="3" placeholder="Tuliskan catatan untuk pemohon..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('adminEditModal')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+            Batal
           </button>
-          <button type="button" id="btn-close-pdf-viewer" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors" title="Tutup">
-            <i data-lucide="x" class="w-4 h-4"></i>
+          <button type="submit" id="btnSaveAdminUpdate" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold">
+            Simpan Perubahan
           </button>
         </div>
-      </div>
-      <div class="p-3 bg-slate-100 flex-1 min-h-0">
-        <iframe id="pdf-viewer-frame" class="w-full h-[65vh] rounded-lg border border-slate-200 bg-white" title="Pratinjau Dokumen Scan Proposal PDF"></iframe>
-      </div>
+      </form>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 no-print"></div>
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+    <p>&copy; 2026 SiProposal — Kantor Camat Bunta, Kabupaten Banggai. <span class="font-semibold text-slate-700">Develop by Djamaludin Musa, SKM</span></p>
+  </footer>
 
   <script src="app.js"></script>
 </body>
